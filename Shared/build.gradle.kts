@@ -1,29 +1,17 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+
 plugins {
     kotlin("multiplatform")
-    id("com.android.library")
-}
-
-android {
-    namespace = "com.example.kotlin_multiplatform_example"
-    compileSdk = 34
-
-    defaultConfig {
-        minSdk = 24
-    }
 }
 
 kotlin {
-    android()
-    iosX64()
-    iosArm64()
-    iosSimulatorArm64()
+    val xcf = XCFramework()
+    val iosTargets = listOf(iosX64(), iosArm64(), iosSimulatorArm64())
 
-    sourceSets {
-        val commonMain by getting
-        val androidMain by getting
-
-        val iosMain by creating {
-            dependsOn(commonMain)
+    iosTargets.forEach {
+        it.binaries.framework {
+            baseName = "shared"
+            xcf.add(this)
         }
     }
 }
